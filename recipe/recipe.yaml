@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: 1.3b0
+  version: "1.4b0"
 
 package:
   name: opentelemetry-util-genai
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/o/opentelemetry-util-genai/opentelemetry_util_genai-${{ version }}.tar.gz
-  sha256: 29e7e9cf9b9f4742c178e837237f72356b8903a004b0edcc23e779232da7719f
+  sha256: 26ae16b1c02e9a327306ea88f85486f00d007ba16dd62d9146719492d4c99266
 
 build:
   number: 0
@@ -23,9 +23,10 @@ requirements:
     - pip
   run:
     - python >=${{ python_min }}
-    - opentelemetry-instrumentation >=0.64b0,<1
     - opentelemetry-semantic-conventions >=0.64b0,<1
-    - opentelemetry-api >=1.43,<2.dev0
+    - opentelemetry-api >=1.46,<2.dev0
+    # wrapt is now the `wrapt` extra upstream, but stream / iterator_capture
+    # need it, so keep shipping it as before
     - wrapt >=1.17.0,<3.0.0
 
 tests:
@@ -47,8 +48,10 @@ tests:
         - tests/
     script:
       # test_check_deps / test_version_utils import helpers from the monorepo's
-      # scripts/ dir, which isn't shipped in the sdist
-      - pytest -vv tests --ignore=tests/test_check_deps.py --ignore=tests/test_version_utils.py
+      # scripts/ dir, which isn't shipped in the sdist;
+      # test_schema_url_matches_pinned_semconv_genai reads the monorepo's
+      # versions.env, which isn't shipped in the sdist either
+      - pytest -vv tests --ignore=tests/test_check_deps.py --ignore=tests/test_version_utils.py -k "not test_schema_url_matches_pinned_semconv_genai"
 
 about:
   summary: OpenTelemetry GenAI Utils
